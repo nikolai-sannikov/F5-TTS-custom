@@ -23,14 +23,14 @@ WORKDIR /workspace
     #&& git submodule update --init --recursive \
     # && poetry install
 
-COPY . ./F5-TTS
-
-RUN cd ./F5-TTS && poetry lock && poetry install
-
-ENV SHELL=/bin/bash
-
-VOLUME /root/.cache/huggingface/hub/
-
-EXPOSE 7860
+COPY ./pyproject.toml .
+COPY ./poetry.lock .
+RUN poetry install --no-root
 
 WORKDIR /workspace/F5-TTS
+COPY . .
+RUN poetry install
+
+ENV SHELL=/bin/bash
+VOLUME /root/.cache/huggingface/hub/
+EXPOSE 7860
