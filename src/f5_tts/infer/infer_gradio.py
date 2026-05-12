@@ -63,8 +63,8 @@ F5TTS_RU_MODEL_CFG = [
 ]
 
 F5TTS_WINTER_MODEL_CFG = [
-    "hf://Misha24-10/F5-TTS_RUSSIAN/F5TTS_v1_Base_v4_winter/model_2500000.safetensors",
-    "hf://Misha24-10/F5-TTS_RUSSIAN/F5TTS_v1_Base_v4_winter/vocab.txt",
+    "hf://Misha24-10/F5-TTS_RUSSIAN/F5TTS_v1_Base_v4_winter/model_212000.safetensors",
+    "hf://Misha24-10/F5-TTS_RUSSIAN/F5TTS_v1_Base/vocab.txt",
     json.dumps(dict(dim=1024, depth=22, heads=16, ff_mult=2, text_dim=512, conv_layers=4)),
 ]
 
