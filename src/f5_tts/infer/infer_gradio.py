@@ -56,6 +56,12 @@ DEFAULT_TTS_MODEL_CFG = [
     json.dumps(dict(dim=1024, depth=22, heads=16, ff_mult=2, text_dim=512, conv_layers=4)),
 ]
 
+F5TTS_RU_MODEL_CFG = [
+    "hf://Misha24-10/F5-TTS_RUSSIAN/F5TTS_v1_Base/model_240000_inference.safetensors",
+    "hf://Misha24-10/F5-TTS_RUSSIAN/F5TTS_v1_Base/vocab.txt",
+    json.dumps(dict(dim=1024, depth=22, heads=16, ff_mult=2, text_dim=512, conv_layers=4)),
+]
+
 
 # load models
 
@@ -66,6 +72,13 @@ def load_f5tts():
     ckpt_path = str(cached_path(DEFAULT_TTS_MODEL_CFG[0]))
     F5TTS_model_cfg = json.loads(DEFAULT_TTS_MODEL_CFG[2])
     return load_model(DiT, F5TTS_model_cfg, ckpt_path)
+
+
+def load_f5tts_ru():
+    ckpt_path = str(cached_path(F5TTS_RU_MODEL_CFG[0]))
+    F5TTS_RU_model_cfg = json.loads(F5TTS_RU_MODEL_CFG[2])
+    vocab_path = str(cached_path(F5TTS_RU_MODEL_CFG[1]))
+    return load_model(DiT, F5TTS_RU_model_cfg, ckpt_path, vocab_file=vocab_path)
 
 
 def load_e2tts():
@@ -88,6 +101,7 @@ def load_custom(ckpt_path: str, vocab_path="", model_cfg=None):
 
 
 F5TTS_ema_model = load_f5tts()
+F5TTS_RU_ema_model = None  # Lazy load Russian model
 E2TTS_ema_model = load_e2tts() if USING_SPACES else None
 custom_ema_model, pre_custom_path = None, ""
 
@@ -161,6 +175,12 @@ def infer(
 
     if model == DEFAULT_TTS_MODEL:
         ema_model = F5TTS_ema_model
+    elif model == "F5-TTS_v1_RU":
+        global F5TTS_RU_ema_model
+        if F5TTS_RU_ema_model is None:
+            show_info("Loading F5-TTS Russian model...")
+            F5TTS_RU_ema_model = load_f5tts_ru()
+        ema_model = F5TTS_RU_ema_model
     elif model == "E2-TTS":
         global E2TTS_ema_model
         if E2TTS_ema_model is None:
@@ -1011,11 +1031,11 @@ If you're having issues, try converting your reference audio to WAV or MP3, clip
     with gr.Row():
         if not USING_SPACES:
             choose_tts_model = gr.Radio(
-                choices=[DEFAULT_TTS_MODEL, "E2-TTS", "Custom"], label="Choose TTS Model", value=DEFAULT_TTS_MODEL
+                choices=[DEFAULT_TTS_MODEL, "F5-TTS_v1_RU", "E2-TTS", "Custom"], label="Choose TTS Model", value=DEFAULT_TTS_MODEL
             )
         else:
             choose_tts_model = gr.Radio(
-                choices=[DEFAULT_TTS_MODEL, "E2-TTS"], label="Choose TTS Model", value=DEFAULT_TTS_MODEL
+                choices=[DEFAULT_TTS_MODEL, "F5-TTS_v1_RU", "E2-TTS"], label="Choose TTS Model", value=DEFAULT_TTS_MODEL
             )
         custom_ckpt_path = gr.Dropdown(
             choices=[DEFAULT_TTS_MODEL_CFG[0]],

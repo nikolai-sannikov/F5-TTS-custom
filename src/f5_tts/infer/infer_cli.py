@@ -286,9 +286,14 @@ if model == "F5TTS_Base":
 elif model == "E2TTS_Base":
     repo_name = "E2-TTS"
     ckpt_step = 1200000
+elif model == "F5TTS_v1_Base_RU":
+    # F5-TTS Russian model
+    repo_name = "Misha24-10/F5-TTS_RUSSIAN"
+    ckpt_step = 240000
+    ckpt_type = "safetensors"
 
 if not ckpt_file:
-    ckpt_file = str(cached_path(f"hf://SWivid/{repo_name}/{model}/model_{ckpt_step}.{ckpt_type}"))
+    ckpt_file = str(cached_path(f"hf://{repo_name}/{model}/model_{ckpt_step}.{ckpt_type}"))
 elif ckpt_file.startswith("hf://"):
     ckpt_file = str(cached_path(ckpt_file))
 
