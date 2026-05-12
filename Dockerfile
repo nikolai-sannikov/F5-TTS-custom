@@ -13,13 +13,19 @@ RUN set -x \
     && apt-get install -y librdmacm1 libibumad3 librdmacm-dev libibverbs1 libibverbs-dev ibverbs-utils ibverbs-providers \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean
+
+RUN pip install poetry && poetry config virtualenvs.create false
     
 WORKDIR /workspace
 
-RUN git clone https://github.com/SWivid/F5-TTS.git \
-    && cd F5-TTS \
-    && git submodule update --init --recursive \
-    && pip install -e . --no-cache-dir
+#RUN git clone https://github.com/SWivid/F5-TTS.git \
+    #&& cd F5-TTS \
+    #&& git submodule update --init --recursive \
+    # && poetry install
+
+COPY . ./F5-TTS
+
+RUN cd ./F5-TTS && poetry lock && poetry install
 
 ENV SHELL=/bin/bash
 
