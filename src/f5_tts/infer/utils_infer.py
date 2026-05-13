@@ -494,6 +494,10 @@ def infer_batch_process(
 
         # inference
         with torch.inference_mode():
+            # Clear transformer cache before each inference to prevent memory issues
+            if hasattr(model_obj, 'transformer') and hasattr(model_obj.transformer, 'clear_cache'):
+                model_obj.transformer.clear_cache()
+            
             generated, _ = model_obj.sample(
                 cond=audio,
                 text=final_text_list,
